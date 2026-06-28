@@ -1,0 +1,1481 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:version='2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+    <meta content='width=device-width, initial-scale=1, maximum-scale=1' name='viewport'/>
+    <title><data:blog.pageTitle/></title>
+    <!-- SEO & Open Graph Meta Tags -->
+    <meta expr:content='data:blog.pageTitle' property='og:title'/>
+    <b:if cond='data:view.isPost'>
+        <meta expr:content='data:view.description' property='og:description'/>
+        <meta expr:content='data:view.featuredImage ? data:view.featuredImage : "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"' property='og:image'/>
+        <meta expr:content='data:view.url' property='og:url'/>
+        <meta content='article' property='og:type'/>
+    <b:else/>
+        <meta expr:content='data:blog.metaDescription ? data:blog.metaDescription : "Explore my latest projects, applications, and experiments."' property='og:description'/>
+        <meta content='https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png' property='og:image'/>
+        <meta expr:content='data:blog.homepageUrl' property='og:url'/>
+        <meta content='website' property='og:type'/>
+    </b:if>
+    <meta content='summary_large_image' name='twitter:card'/>
+
+    <!-- Fonts & Libraries -->
+    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap' rel='stylesheet'/>
+    <link href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/>
+    <link href='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css' rel='stylesheet'/>
+    <script src='https://cdn.jsdelivr.net/npm/marked/marked.min.js'/>
+    <b:skin><![CDATA[
+/* Same variables, but optimized */
+:root {
+    --bg-main: #2c283f;
+    --bg-sidebar: #322d46;
+    /* Topbar slightly transparent for glass effect */
+    --bg-topbar: rgba(50, 45, 70, 0.85); 
+    --bg-search: #252136;
+    --card-bg: #3a3551;
+    --text-primary: #e1e0eb;
+    --text-muted: #8c8a9e;
+    --border-color: rgba(255, 255, 255, 0.05);
+    --accent-pink: #e84a86;
+    --accent-blue: #4a90e2;
+}
+[data-theme="light"] {
+    --bg-main: #f0f2f5;
+    --bg-sidebar: #ffffff;
+    --bg-topbar: rgba(255, 255, 255, 0.9);
+    --bg-search: #e5e7eb;
+    --card-bg: #ffffff;
+    --text-primary: #111827;
+    --text-muted: #6b7280;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --accent-pink: #d94b73;
+    --accent-blue: #2563eb;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow: hidden; 
+    transition: background-color 0.4s ease, color 0.4s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+}
+.app-container { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+/* Glassmorphism Topbar */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px; padding: 0 2rem;
+    background-color: rgba(26, 22, 37, 0.65);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    flex-shrink: 0; z-index: 50;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+[data-theme="light"] .topbar { background-color: rgba(255, 255, 255, 0.85); border-bottom: 1px solid rgba(0, 0, 0, 0.05); }
+.logo-area { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; }
+.logo-icon { display: flex; align-items: center; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.logo-area:hover .logo-icon { transform: scale(1.15) rotate(-8deg); }
+.logo-text {
+    font-weight: 900; font-size: 1.3rem;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--accent-blue), #a068d1, var(--accent-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(74, 144, 226, 0.3));
+}
+[data-theme="light"] .logo-text {
+    background: linear-gradient(90deg, var(--accent-blue), #8b5cf6, var(--accent-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(37, 99, 235, 0.2));
+}
+
+/* Premium Search Bar */
+.search-container { flex-grow: 1; display: flex; justify-content: center; }
+.search-bar {
+    background-color: var(--bg-search);
+    border-radius: 8px; width: 450px; max-width: 100%; height: 38px;
+    display: flex; align-items: center; padding: 0 1.2rem;
+    border: 1px solid transparent;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+.search-bar:focus-within {
+    width: 550px;
+    border-color: rgba(232, 74, 134, 0.8);
+    background-color: #211c2e;
+    box-shadow: 0 0 20px rgba(232, 74, 134, 0.25), inset 0 0 0 1px rgba(232, 74, 134, 0.5);
+}
+[data-theme="light"] .search-bar:focus-within { background-color: #fff; }
+.search-bar input {
+    background: transparent !important; background-color: transparent !important;
+    border: none !important; color: var(--text-primary) !important;
+    width: 100%; outline: none !important;
+    font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.85rem;
+}
+.search-bar input:-webkit-autofill, .search-bar input:-webkit-autofill:hover, 
+.search-bar input:-webkit-autofill:focus, .search-bar input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--bg-search) inset !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+.search-bar input::placeholder { color: var(--text-muted); }
+.search-bar i { color: var(--text-muted); font-size: 0.95rem; cursor: pointer; transition: color 0.3s; }
+.search-bar i:hover { color: var(--accent-pink); }
+.search-icon { margin-right: 0.8rem; }
+.clear-search { margin-left: 0.8rem; display: none; }
+.top-right { display: flex; align-items: center; }
+.bulb-icon {
+    color: var(--text-muted); font-size: 1.2rem; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: var(--bg-search); padding: 8px 12px; border-radius: 8px;
+}
+.bulb-icon:hover { color: #ffd700; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2); }
+
+/* Main Layout */
+.main-body { display: flex; flex-grow: 1; overflow: hidden; }
+
+/* Sleek Sidebar */
+.sidebar {
+    width: 75px; background-color: var(--bg-sidebar);
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 1.5rem; flex-shrink: 0; border-right: 1px solid var(--border-color);
+    z-index: 10;
+}
+.sidebar-item {
+    color: var(--text-muted); font-size: 1.35rem; margin-bottom: 2rem;
+    cursor: pointer; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; justify-content: center; align-items: center;
+    width: 48px; height: 48px; border-radius: 12px; position: relative;
+}
+.sidebar-item:hover { color: var(--accent-pink); background: rgba(232, 74, 134, 0.1); transform: scale(1.15) translateY(-2px); }
+.sidebar-item.active {
+    color: var(--accent-blue); background: rgba(74, 144, 226, 0.15); box-shadow: inset 0 0 10px rgba(74, 144, 226, 0.1);
+}
+.sidebar-item.active::before {
+    content: ''; position: absolute; left: -14px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 24px; background: var(--accent-blue); border-radius: 0 4px 4px 0;
+    box-shadow: 0 0 10px var(--accent-blue);
+}
+.sidebar-item::after {
+    content: attr(title); position: absolute; left: 65px;
+    background: var(--accent-pink); color: #fff; padding: 6px 12px;
+    border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all 0.3s;
+    transform: translateX(-10px); box-shadow: 0 4px 15px rgba(232, 74, 134, 0.3);
+    white-space: nowrap; z-index: 100;
+}
+.sidebar-item:hover::after { opacity: 1; transform: translateX(0); }
+.sidebar-item.hide-tooltip::after { opacity: 0 !important; transform: translateX(-10px) !important; }
+
+.content-area {
+    flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 3rem;
+    background-color: var(--bg-main); scroll-behavior: smooth;
+    background-image: radial-gradient(circle at top right, rgba(74,144,226,0.03), transparent 40%),
+                      radial-gradient(circle at bottom left, rgba(232,74,134,0.03), transparent 40%);
+    display: flex; flex-direction: column;
+}
+
+.github-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%; max-width: 1600px; margin: 0 auto; min-height: 250px; align-content: start;
+}
+
+
+/* Premium Repo Cards */
+.repo-card {
+    background-color: var(--card-bg); border-radius: 14px; padding: 1.8rem;
+    display: flex; flex-direction: column; min-height: 240px; 
+    border: 1px solid var(--border-color); position: relative; overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.repo-card::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.04), transparent);
+    transform: skewX(-25deg); transition: all 0.7s; z-index: 1; pointer-events: none;
+}
+@keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.repo-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 0 20px rgba(232, 74, 134, 0.2);
+    border-color: transparent;
+    background: linear-gradient(#403a5c, #403a5c) padding-box, 
+                linear-gradient(90deg, var(--accent-pink), var(--accent-blue), var(--accent-pink)) border-box;
+    background-size: 200% 200%;
+    animation: borderGlow 3s ease infinite;
+}
+[data-theme="light"] .repo-card:hover { 
+    background: linear-gradient(#ffffff, #ffffff) padding-box, 
+                linear-gradient(90deg, var(--accent-pink), var(--accent-blue), var(--accent-pink)) border-box;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08), 0 0 20px rgba(74, 144, 226, 0.2);
+}
+.repo-card:hover::before { left: 200%; }
+
+.repo-title {
+    font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.8rem; z-index: 2; position: relative;
+}
+.repo-title i {
+    color: var(--accent-blue); font-size: 1.4rem; transition: transform 0.3s;
+}
+.repo-card:hover .repo-title i { transform: scale(1.1) rotate(-10deg); color: var(--accent-pink); }
+.repo-title a {
+    color: var(--text-primary); text-decoration: none; transition: color 0.3s;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.repo-title a:hover { color: var(--accent-pink); }
+
+.repo-desc {
+    font-size: 0.95rem; color: var(--text-muted); line-height: 1.6;
+    margin-bottom: 1.5rem; flex-grow: 1; z-index: 2; position: relative;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.repo-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border-color);
+    padding-top: 1.2rem; z-index: 2; position: relative;
+}
+.repo-stats-group { display: flex; gap: 1.2rem; }
+.repo-stat { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.repo-stat i { font-size: 1rem; transition: color 0.3s; }
+.repo-stat:hover i { color: #f5a623; }
+
+/* Premium Language Badge */
+.lang-badge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.3px;
+    background: rgba(255,255,255,0.05);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+}
+[data-theme="light"] .lang-badge { background: rgba(0,0,0,0.03); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05); }
+.lang-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px currentColor; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-main); }
+::-webkit-scrollbar-thumb { background: var(--bg-sidebar); border-radius: 10px; border: 2px solid var(--bg-main); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Rate limit and loader */
+.rate-limit-banner {
+    background: rgba(232, 74, 134, 0.1); border-left: 4px solid var(--accent-pink);
+    padding: 1.2rem 1.5rem; margin-bottom: 2rem; border-radius: 8px;
+    font-size: 0.95rem; color: var(--text-primary); display: none; line-height: 1.6;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.rate-limit-banner span { color: var(--accent-pink); font-weight: 700; }
+.skeleton-card {
+    background-color: var(--card-bg); border-radius: 14px; padding: 1.5rem;
+    display: flex; flex-direction: column; align-items: center; min-height: 240px; 
+    border: 1px solid var(--border-color); overflow: hidden;
+}
+.skeleton-icon { width: 65px; height: 65px; border-radius: 14px; background: rgba(255,255,255,0.05); margin-bottom: 0.8rem; }
+.skeleton-title { width: 60%; height: 20px; border-radius: 4px; background: rgba(255,255,255,0.05); margin-bottom: 0.8rem; }
+.skeleton-badges { width: 40%; height: 16px; border-radius: 10px; background: rgba(255,255,255,0.05); margin-bottom: 1rem; }
+.skeleton-desc { width: 90%; height: 12px; border-radius: 4px; background: rgba(255,255,255,0.05); margin-bottom: 0.5rem; }
+.skeleton-desc.short { width: 70%; margin-bottom: 1rem; }
+.skeleton-stats { width: 50%; height: 24px; border-radius: 12px; background: rgba(255,255,255,0.05); margin-bottom: auto; }
+.skeleton-btn { width: 80%; height: 35px; border-radius: 20px; background: rgba(255,255,255,0.05); margin-top: 1rem; }
+
+.skeleton-icon, .skeleton-title, .skeleton-badges, .skeleton-desc, .skeleton-stats, .skeleton-btn {
+    animation: skeletonPulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes skeletonPulse {
+    0% { opacity: 0.3; }
+    100% { opacity: 0.7; }
+}
+[data-theme="light"] .skeleton-card * { background: rgba(0,0,0,0.05); }
+/* Blogger Posts Area */
+.blog-posts-section { margin-top: 1rem; }
+.blog-section-title { font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 2rem; letter-spacing: -0.5px; }
+.blog-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%; max-width: 1600px; margin: 0 auto; align-content: start; }
+
+.blog-card {
+    background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); padding: 1.5rem; min-height: 240px; text-align: center;
+}
+.blog-card::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.04), transparent);
+    transform: skewX(-25deg); transition: all 0.7s; z-index: 1; pointer-events: none;
+}
+.blog-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 0 20px rgba(74, 144, 226, 0.2);
+    border-color: transparent;
+    background: linear-gradient(#252233, #252233) padding-box, 
+                linear-gradient(90deg, var(--accent-blue), var(--accent-pink), var(--accent-blue)) border-box;
+    background-size: 200% 200%;
+    animation: borderGlow 3s ease infinite;
+}
+.blog-card:hover::before { left: 200%; }
+[data-theme="light"] .blog-card { background: #ffffff; border-color: rgba(0,0,0,0.1); box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+[data-theme="light"] .blog-card:hover { 
+    background: linear-gradient(#ffffff, #ffffff) padding-box, 
+                linear-gradient(90deg, var(--accent-blue), var(--accent-pink), var(--accent-blue)) border-box;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 0 20px rgba(232, 74, 134, 0.2);
+}
+
+/* Content Layout with Right Sidebar */
+.content-layout { display: flex; gap: 2rem; width: 100%; align-items: flex-start; }
+.content-main { flex-grow: 1; width: calc(100% - 370px); }
+.content-sidebar { width: 370px; flex-shrink: 0; position: sticky; top: 0; }
+
+@media (max-width: 1400px) {
+    .content-layout { flex-direction: column; }
+    .content-main, .content-sidebar { width: 100%; }
+    .content-sidebar { position: static; }
+}
+
+/* Top Posts Sidebar Card */
+.top-posts-card {
+    background-color: var(--card-bg); border-radius: 14px;
+    border: 1px solid var(--border-color); overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+.top-posts-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color);
+    background: rgba(255,255,255,0.02);
+}
+[data-theme="light"] .top-posts-header { background: rgba(0,0,0,0.02); }
+.top-posts-title { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+.window-controls { display: flex; gap: 8px; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; }
+.top-posts-list { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.top-post-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding-bottom: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+[data-theme="light"] .top-post-item { border-bottom: 1px solid rgba(0,0,0,0.05); }
+.top-post-item:last-child { border-bottom: none; padding-bottom: 0; }
+.top-post-badge {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; justify-content: center; align-items: center;
+    font-weight: 800; font-size: 0.85rem; color: #fff; flex-shrink: 0;
+}
+.badge-1 { background: #f59e0b; }
+.badge-2 { background: #9ca3af; }
+.badge-3 { background: #d97706; }
+.badge-4 { background: #06b6d4; }
+.badge-5 { background: #0284c7; }
+
+.top-post-icon {
+    width: 45px; height: 45px; border-radius: 10px; flex-shrink: 0;
+    background-size: cover; background-position: center; background-color: rgba(255,255,255,0.05);
+}
+.top-post-info { flex-grow: 1; }
+.top-post-name {
+    font-size: 0.95rem; font-weight: 700; color: var(--text-primary);
+    line-height: 1.3; margin-bottom: 0.3rem; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.top-post-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+.blog-thumbnail-wrapper {
+    display: flex; justify-content: center; margin-bottom: 0.8rem; margin-top: 0;
+}
+.blog-thumbnail-icon {
+    width: 65px; height: 65px; border-radius: 14px;
+    background-size: cover; background-position: center;
+    box-shadow: 0 0 35px 8px #2c283d, 0 10px 20px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+[data-theme="light"] .blog-thumbnail-icon {
+    box-shadow: 0 10px 25px rgba(138, 43, 226, 0.15);
+    border-color: rgba(0,0,0,0.05);
+}
+.blog-content { display: flex; flex-direction: column; flex-grow: 1; z-index: 2; position: relative; }
+.blog-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.6rem; line-height: 1.4; color: #fff; min-height: 2.6rem; }
+.blog-title a { color: #fff; text-decoration: none; transition: color 0.2s; }
+.blog-title a:hover { color: var(--accent-pink); }
+[data-theme="light"] .blog-title a { color: var(--text-primary); }
+
+.blog-meta-group { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.75rem; color: #888; margin-bottom: 0.2rem; font-weight: 500; }
+.blog-meta-item { display: flex; align-items: center; gap: 0.4rem; }
+.blog-cat-pill {
+    background: rgba(138, 43, 226, 0.15); color: #c48dfc;
+    padding: 3px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;
+}
+.blog-fake-download {
+    display: flex; justify-content: center; margin: 0.6rem 0 1rem;
+}
+.download-count {
+    background: rgba(0, 255, 100, 0.1); color: #00e676;
+    padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;
+}
+.blog-download-btn {
+    margin-top: auto; padding: 8px; border-radius: 20px; 
+    border: 1px solid rgba(138, 43, 226, 0.4); color: #c48dfc;
+    font-weight: 700; font-size: 0.85rem; transition: all 0.3s;
+    display: flex; justify-content: center; align-items: center; gap: 0.4rem;
+}
+.blog-card:hover .blog-download-btn {
+    background: rgba(138, 43, 226, 0.15); border-color: rgba(138, 43, 226, 0.8);
+}
+
+@media (max-width: 768px) {
+    .topbar { padding: 0 1rem; }
+    .app-container, .main-body { flex-direction: column; }
+    .sidebar { 
+        position: fixed; bottom: 0; left: 0; right: 0;
+        width: 100%; height: 65px; flex-direction: row; justify-content: space-around; 
+        padding-top: 0; border-right: none; border-bottom: none; border-top: 1px solid rgba(255,255,255,0.1); 
+        background: rgba(30, 26, 45, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+        z-index: 100;
+    }
+    [data-theme="light"] .sidebar { background: rgba(255, 255, 255, 0.85); border-top: 1px solid rgba(0,0,0,0.1); }
+    .content-area { order: 1; padding: 1.5rem; padding-bottom: 80px; }
+    .sidebar-item { margin-bottom: 0; width: auto; }
+    .sidebar-item::after { display: none; }
+    .sidebar-item.active::before { width: 20px; height: 4px; left: 50%; top: -12px; transform: translateX(-50%); border-radius: 0 0 4px 4px; }
+    .search-container { display: none; } 
+}
+
+/* Project Modal */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 8, 16, 0.6);
+    backdrop-filter: blur(15px) saturate(150%); -webkit-backdrop-filter: blur(15px) saturate(150%);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+    opacity: 0; transition: opacity 0.4s ease;
+}
+.modal-close {
+    position: absolute; top: 1.2rem; right: 1.5rem; cursor: pointer;
+    color: #888; font-size: 1.2rem; transition: all 0.3s ease;
+    background: rgba(255,255,255,0.05); border-radius: 50%;
+    width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.1);
+    z-index: 10;
+}
+.modal-close:hover { color: #fff; background: rgba(255,255,255,0.15); transform: rotate(90deg); }
+/* Blog Modal Specific */
+.blog-modal-content {
+    background: rgba(44, 40, 63, 0.85);
+    backdrop-filter: blur(25px) saturate(200%); -webkit-backdrop-filter: blur(25px) saturate(200%);
+    width: 700px; max-width: 95%; max-height: 90vh;
+    border-radius: 20px; padding: 2.5rem; position: relative;
+    transform: translateY(40px) scale(0.95); transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 30px 60px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.05);
+    overflow-y: auto; display: flex; flex-direction: column;
+}
+[data-theme="light"] .blog-modal-content {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+}
+.modal-overlay.show .blog-modal-content { transform: translateY(0) scale(1); }
+
+.blog-modal-header-card { 
+    background: linear-gradient(145deg, rgba(255,255,255,0.06) 0%, transparent 100%);
+    padding: 2.5rem 2.5rem 2rem 2.5rem; 
+    margin: -2.5rem -2.5rem 2.5rem -2.5rem;
+    border-radius: 20px 20px 0 0; 
+    border-bottom: 1px solid rgba(255,255,255,0.05); 
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+}
+[data-theme="light"] .blog-modal-header-card {
+    background: linear-gradient(145deg, rgba(0,0,0,0.03) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(0,0,0,0.05); box-shadow: none;
+}
+.blog-modal-header-card::before {
+    content: ''; position: absolute; left: 0; top: 0; width: 6px; height: 100%;
+    background: linear-gradient(to bottom, var(--accent-pink), var(--accent-blue));
+    border-radius: 12px 0 0 0;
+}
+.blog-modal-title { 
+    font-size: 1.8rem; font-weight: 800; 
+    color: var(--text-primary);
+    margin-bottom: 1.2rem; line-height: 1.4; padding-right: 3rem; 
+}
+.blog-modal-meta { display: flex; align-items: center; gap: 1.5rem; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+.blog-modal-meta span { display: flex; align-items: center; gap: 0.5rem; }
+.blog-modal-meta i { color: var(--accent-pink); font-size: 1.1rem; }
+.blog-modal-body { color: var(--text-muted); line-height: 1.8; font-size: 1.05rem; }
+.blog-modal-body img { max-width: 300px; width: 100%; height: auto; border-radius: 12px; margin: 1.5rem auto; display: block; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.blog-modal-body a { color: var(--accent-blue); text-decoration: none; font-weight: 600; }
+.blog-modal-body a:hover { text-decoration: underline; }
+.blog-modal-body h2, .blog-modal-body h3 { color: var(--text-primary); margin: 2rem 0 1rem; }
+
+/* Tags Section inside Modal */
+.blog-modal-tags { display: flex; align-items: center; gap: 1rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color); }
+.blog-modal-tags span.tags-label { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }
+.blog-tag-pill { 
+    background: rgba(232, 74, 134, 0.1); 
+    color: var(--accent-pink); 
+    padding: 6px 16px; border-radius: 30px; font-size: 0.8rem; font-weight: 700;
+    border: 1px solid rgba(232, 74, 134, 0.2); box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+[data-theme="light"] .blog-tag-pill { box-shadow: none; }
+
+/* Share Section */
+.blog-modal-share { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.blog-modal-share-label { font-size: 0.9rem; font-weight: 700; color: #fff; margin-right: 0.5rem; }
+.share-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s; }
+.share-btn:hover { background: rgba(255,255,255,0.1); }
+.share-fb { color: #1877F2; } .share-x { color: #fff; } .share-wa { color: #25D366; } .share-tg { color: #0088cc; } .share-copy { color: #aaa; }
+
+/* Post Template Classes (Tabs & Buttons) */
+.post-tabs-container { border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; margin: 2rem 0; display: flex; overflow: hidden; background: rgba(255,255,255,0.02); }
+.post-tab { flex: 1; text-align: center; padding: 12px 10px; font-size: 0.9rem; color: #888; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.post-tab.active { background: #00d2ff; color: #fff; border-radius: 8px; }
+.post-tab:hover:not(.active) { color: #fff; }
+.post-tab-content { text-align: center; margin-bottom: 2rem; display: none; }
+.post-tab-content.active { display: block; }
+.post-tab-content h3 { color: #fff; margin-bottom: 1.5rem; font-size: 1.3rem; }
+.post-cyan-btn { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #00d2ff 0%, #00a8cc 100%); color: #fff !important; font-weight: 700; text-decoration: none !important; padding: 12px 35px; border-radius: 25px; margin: 0.5rem; box-shadow: 0 4px 15px rgba(0,210,255,0.3); transition: all 0.2s; }
+.post-cyan-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,210,255,0.5); }
+.modal-overlay.show { opacity: 1; }
+.modal-content {
+    background: var(--card-bg); width: 750px; max-width: 95%; max-height: 90vh;
+    border-radius: 16px; padding: 2.5rem; position: relative;
+    transform: translateY(30px); transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    overflow-y: auto; display: flex; flex-direction: column;
+}
+.modal-overlay.show .modal-content { transform: translateY(0); }
+.markdown-preview { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 1rem; line-height: 1.7; overflow-wrap: break-word; }
+.markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4, .markdown-preview h5, .markdown-preview h6 { color: var(--text-primary); margin-top: 1.5em; margin-bottom: 0.5em; font-weight: 700; line-height: 1.25; }
+.markdown-preview h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border-color); }
+.markdown-preview h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border-color); }
+.markdown-preview p { margin-top: 0; margin-bottom: 16px; }
+.markdown-preview a { color: var(--accent-blue); text-decoration: none; }
+.markdown-preview a:hover { text-decoration: underline; }
+.markdown-preview img { max-width: 100%; box-sizing: content-box; border-radius: 8px; }
+.markdown-preview code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; font-size: 85%; padding: 0.2em 0.4em; margin: 0; background-color: rgba(110,118,129,0.15); border-radius: 6px; }
+.markdown-preview pre { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; padding: 16px; overflow: auto; font-size: 85%; line-height: 1.45; background-color: rgba(110,118,129,0.1); border-radius: 6px; margin-bottom: 16px; }
+.markdown-preview pre code { display: inline; max-width: auto; padding: 0; margin: 0; overflow: visible; line-height: inherit; word-wrap: normal; background-color: transparent; border: 0; }
+.markdown-preview ul, .markdown-preview ol { padding-left: 2em; margin-top: 0; margin-bottom: 16px; }
+.markdown-preview blockquote { padding: 0 1em; color: var(--text-muted); border-left: 0.25em solid var(--border-color); margin: 0 0 16px 0; }
+.modal-close {
+    position: absolute; top: 1.2rem; right: 1.5rem; font-size: 1.5rem;
+    color: var(--text-muted); cursor: pointer; transition: color 0.2s;
+}
+.modal-close:hover { color: var(--text-primary); }
+.modal-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
+.modal-header i { font-size: 1.8rem; color: #3b82f6; }
+.modal-title-text { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+.modal-desc-text { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.8rem; }
+.modal-meta {
+    display: flex; justify-content: flex-end; align-items: center; gap: 1.2rem;
+    padding: 0.8rem 1.5rem; background: rgba(255,255,255,0.04); border-radius: 10px; margin-bottom: 2rem;
+}
+[data-theme="light"] .modal-meta { background: rgba(0,0,0,0.04); }
+.repo-stats-group { display: flex; gap: 1.2rem; color: var(--text-primary); font-weight: 600; font-size: 0.95rem; }
+.repo-stat { display: flex; align-items: center; gap: 0.4rem; }
+.repo-stat i { font-size: 1.1rem; }
+.modal-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    flex: 1; padding: 0.9rem; background: linear-gradient(90deg, #3b82f6, #db2777);
+    color: white !important; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 0.95rem;
+    transition: transform 0.2s, box-shadow 0.2s; border: none;
+}
+.modal-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(219, 39, 119, 0.3); }
+.modal-btn.download-btn { background: #10b981; }
+.modal-btn.download-btn:hover { box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3); }
+.modal-btn.fb-btn { background: linear-gradient(90deg, #1877F2, #145dbf); }
+.modal-btn.fb-btn:hover { box-shadow: 0 5px 15px rgba(24, 119, 242, 0.4); }
+.modal-btn.tg-btn { background: linear-gradient(90deg, #0088cc, #0070a8); }
+.modal-btn.tg-btn:hover { box-shadow: 0 5px 15px rgba(0, 136, 204, 0.4); }
+
+/* About Modal */
+.about-content { text-align: center; }
+.about-avatar { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 1.5rem; border: 4px solid var(--accent-blue); padding: 4px; display: block; box-shadow: 0 10px 25px rgba(74, 144, 226, 0.3); }
+.about-name { font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem; }
+.about-bio { color: var(--text-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 2rem; }
+.about-stats { display: flex; justify-content: space-around; background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid var(--border-color); }
+[data-theme="light"] .about-stats { background: rgba(0,0,0,0.03); }
+.about-stat { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text-primary); font-size: 0.9rem; }
+.about-stat i { font-size: 1.5rem; color: var(--accent-pink); }
+
+/* Welcome Note */
+.welcome-note {
+    text-align: center; margin-bottom: 2rem; max-width: 1600px; margin-left: auto; margin-right: auto;
+}
+.welcome-title {
+    font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.3rem; letter-spacing: -0.5px;
+}
+.welcome-subtitle {
+    font-size: 1rem; color: var(--text-muted); line-height: 1.6;
+}
+.gradient-text {
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* Footer */
+.site-footer {
+    text-align: center; margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--border-color); padding-bottom: 2rem;
+}
+.copyright-text {
+    color: var(--text-muted); font-size: 0.95rem; font-weight: 500; letter-spacing: 0.3px;
+}
+.copyright-text a {
+    color: var(--accent-pink); text-decoration: none; font-weight: 700; transition: color 0.3s;
+}
+.copyright-text a:hover {
+    color: var(--accent-blue); text-decoration: underline;
+}
+    ]]></b:skin>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-main); z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s ease;">
+        <div style="font-size: 5rem; font-weight: 900; background: linear-gradient(90deg, var(--accent-blue), #8b5cf6, var(--accent-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: pulse 1.5s infinite ease-in-out;">M</div>
+    </div>
+    <style>@keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }</style>
+    
+    <div class="app-container">
+        <header class="topbar">
+            <a expr:href='data:blog.homepageUrl' class="logo-area" style="text-decoration: none;">
+                <div class="logo-icon" style="margin-right: 5px;">
+                    <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 80 L35 20 L50 55 L65 20 L85 80" stroke="url(#m_grad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" filter="url(#m_blur)"/>
+                        <path d="M15 80 L35 20 L50 55 L65 20 L85 80" stroke="url(#m_grad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="35" cy="20" r="6" fill="#ffffff"/>
+                        <circle cx="65" cy="20" r="6" fill="#ffffff"/>
+                        <defs>
+                            <linearGradient id="m_grad" x1="15" y1="20" x2="85" y2="80" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#4a90e2"/>
+                                <stop offset="50%" stop-color="#a068d1"/>
+                                <stop offset="100%" stop-color="#e84a86"/>
+                            </linearGradient>
+                            <filter id="m_blur">
+                                <feGaussianBlur stdDeviation="4"/>
+                            </filter>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">MYTECHPRO</div>
+            </a>
+            
+            <div class="search-container">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass search-icon" id="search-btn" title="Search"></i>
+                    <input type="text" id="search-input" placeholder="SEARCH PROJECTS..." aria-label="Search"/>
+                    <i class="fa-solid fa-xmark clear-search" id="clear-search" title="Clear"></i>
+                </div>
+            </div>
+            <div class="top-right">
+                <i class="far fa-lightbulb bulb-icon" id="theme-toggle" title="Switch Theme"></i>
+            </div>
+        </header>
+
+        <div class="main-body">
+            <aside class="sidebar">
+                <div class="sidebar-item active" title="Recent Projects">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="sidebar-item" title="Android Apps">
+                    <i class="fa-brands fa-android"></i>
+                </div>
+                <div class="sidebar-item" title="Windows Software">
+                    <i class="fa-brands fa-windows"></i>
+                </div>
+                <div class="sidebar-item" title="Web Apps">
+                    <i class="fa-solid fa-globe"></i>
+                </div>
+                <div style="flex-grow: 1;"></div>
+                <div class="sidebar-item" title="About Me" style="margin-bottom: 1.5rem;">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <div class="welcome-note" id="welcome-note" style="display: none;">
+                    <h1 class="welcome-title" id="welcome-title">Welcome to <span class="gradient-text">MyTechPro</span> 👋</h1>
+                    <p class="welcome-subtitle" id="welcome-subtitle">Explore my latest projects, applications, and experiments.</p>
+                </div>
+                
+                <div class="content-layout">
+                    <div class="content-main">
+                        <div id="rate-limit-banner" class="rate-limit-banner">
+                            <i class="fas fa-info-circle"></i> <span>API Limit Reached:</span> Showing dummy design projects. Your real GitHub projects will automatically appear here once the GitHub API limit resets (usually in 1 hour).
+                        </div>
+                <div class="github-grid" id="github-grid">
+                    <!-- Skeleton Loaders -->
+                    <div class="skeleton-card" id="github-loader">
+                        <div class="skeleton-icon"></div>
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-badges"></div>
+                        <div class="skeleton-desc"></div>
+                        <div class="skeleton-desc short"></div>
+                        <div class="skeleton-stats"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-icon"></div>
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-badges"></div>
+                        <div class="skeleton-desc"></div>
+                        <div class="skeleton-desc short"></div>
+                        <div class="skeleton-stats"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-icon"></div>
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-badges"></div>
+                        <div class="skeleton-desc"></div>
+                        <div class="skeleton-desc short"></div>
+                        <div class="skeleton-stats"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-icon"></div>
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-badges"></div>
+                        <div class="skeleton-desc"></div>
+                        <div class="skeleton-desc short"></div>
+                        <div class="skeleton-stats"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                </div>
+                <div class="blog-posts-section">
+                    <b:section id='main-blog' class='main' showaddelement='yes'>
+                        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog'>
+                            <b:includable id='main' var='top'>
+                                <div class='blog-grid'>
+                                    <b:loop values='data:posts' var='post'>
+                                        <div class='blog-card blog-popup-trigger' style='cursor: pointer;'>
+                                            <div class='blog-hidden-body' style='display:none;'><data:post.body/></div>
+                                            <div class='blog-hidden-url' style='display:none;'><data:post.url/></div>
+                                            <div class='blog-hidden-date' style='display:none;'><data:post.date/></div>
+                                            <div class='blog-hidden-comments' style='display:none;'><data:post.numberOfComments/></div>
+                                            
+                                            <div class='blog-thumbnail-wrapper'>
+                                                <b:if cond='data:post.featuredImage'>
+                                                    <div class='blog-thumbnail-icon' expr:style='"background-image: url(&amp;quot;" + data:post.featuredImage + "&amp;quot;);"'></div>
+                                                <b:elseif cond='data:post.firstImageUrl'/>
+                                                    <div class='blog-thumbnail-icon' expr:style='"background-image: url(&amp;quot;" + data:post.firstImageUrl + "&amp;quot;);"'></div>
+                                                <b:elseif cond='data:post.thumbnailUrl'/>
+                                                    <div class='blog-thumbnail-icon' expr:style='"background-image: url(&amp;quot;" + resizeImage(data:post.thumbnailUrl, 600) + "&amp;quot;);"'></div>
+                                                <b:else/>
+                                                    <div class='blog-thumbnail-icon' style='background-image: url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=600&amp;q=80");'></div>
+                                                </b:if>
+                                            </div>
+                                            
+                                            <div class='blog-content'>
+                                                <h3 class='blog-title'><a href='javascript:void(0)'><data:post.title/></a></h3>
+                                                
+                                                <div class='blog-meta-group'>
+                                                    <b:if cond='data:post.labels'>
+                                                        <b:loop index='i' values='data:post.labels' var='label'>
+                                                            <b:if cond='data:i == 0'>
+                                                                <span class='blog-cat-pill'><data:label.name/></span>
+                                                            </b:if>
+                                                        </b:loop>
+                                                    </b:if>
+                                                    <span class='blog-meta-item'><i class='fa-regular fa-calendar'/> <data:post.date/></span>
+                                                </div>
+                                                
+                                                <div class='blog-meta-group'>
+                                                    <span class='blog-meta-item'><i class='fa-solid fa-rotate-right'/> Updated <data:post.date/></span>
+                                                    <span class='blog-meta-item'><i class='fa-regular fa-comment'/> <data:post.numberOfComments/></span>
+                                                </div>
+                                                
+                                                <div class='blog-fake-download'>
+                                                    <span class='download-count'><i class='fa-solid fa-download'/> <b:eval expr='data:post.numberOfComments * 15 + 45'/></span>
+                                                </div>
+                                                
+                                                <div class='blog-download-btn'>
+                                                    <i class='fa-solid fa-download'/> Download
+                                                </div>
+                                                
+                                                <!-- Hidden footer for search logic to work -->
+                                                <div class='blog-footer' style='display:none;'>
+                                                    <b:if cond='data:post.labels'>
+                                                        <b:loop values='data:post.labels' var='label'>
+                                                            <span class='lang-badge'><data:label.name/></span>
+                                                        </b:loop>
+                                                    </b:if>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </b:loop>
+                                </div>
+                            </b:includable>
+                        </b:widget>
+                    </b:section>
+                </div>
+            </div> <!-- End content-main -->
+            
+            <div class="content-sidebar">
+                <b:section id='sidebar-right' class='sidebar-right' showaddelement='yes'>
+                    <b:widget id='PopularPosts1' locked='false' title='TOP PROJECT' type='PopularPosts' version='2'>
+                        <b:widget-settings>
+                            <b:widget-setting name='numItemsToShow'>5</b:widget-setting>
+                            <b:widget-setting name='showThumbnails'>true</b:widget-setting>
+                            <b:widget-setting name='showSnippets'>false</b:widget-setting>
+                            <b:widget-setting name='timeRange'>ALL_TIME</b:widget-setting>
+                        </b:widget-settings>
+                        <b:includable id='main'>
+                            <div class="top-posts-card">
+                                <div class="top-posts-header">
+                                    <div class="top-posts-title"><data:title/></div>
+                                    <div class="window-controls">
+                                        <i class="fa-solid fa-minus"></i>
+                                        <i class="fa-regular fa-square"></i>
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </div>
+                                </div>
+                                <div class="top-posts-list">
+                                    <b:loop index='i' values='data:posts' var='post'>
+                                        <div class="top-post-item popular-post-trigger" style="cursor: pointer;" expr:data-title='data:post.title' expr:data-url='data:post.url'>
+                                            <div expr:class='"top-post-badge badge-" + (data:i + 1)'><b:eval expr='data:i + 1'/></div>
+                                            <b:if cond='data:post.featuredImage'>
+                                                <div class="top-post-icon" expr:style='"background-image: url(&amp;quot;" + data:post.featuredImage + "&amp;quot;);"'></div>
+                                            <b:elseif cond='data:post.thumbnail'/>
+                                                <div class="top-post-icon" expr:style='"background-image: url(&amp;quot;" + resizeImage(data:post.thumbnail, 100) + "&amp;quot;);"'></div>
+                                            <b:else/>
+                                                <div class="top-post-icon" style="background-image: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=100&amp;q=80');"></div>
+                                            </b:if>
+                                            <div class="top-post-info">
+                                                <div class="top-post-name"><a expr:href='data:post.url' style="color: inherit; text-decoration: none; pointer-events: none;"><data:post.title/></a></div>
+                                                <div class="top-post-date"><data:post.date/></div>
+                                            </div>
+                                        </div>
+                                    </b:loop>
+                                </div>
+                            </div>
+                        </b:includable>
+                    </b:widget>
+                </b:section>
+            </div> <!-- End content-sidebar -->
+        </div> <!-- End content-layout -->
+                
+        <!-- Footer Section -->
+                <div class="site-footer">
+                    <p class="copyright-text">
+                        &#169; 2026 MyTechPro. All Rights Reserved. Designed by <a href="https://github.com/A3hiK" target="_blank">A3hiK</a>.
+                    </p>
+                </div>
+                
+            </main>
+        </div>
+
+        <!-- Project Modal -->
+        <div class="modal-overlay" id="project-modal">
+            <div class="modal-content">
+                <span class="modal-close" id="modal-close"><i class="fa-solid fa-xmark"></i></span>
+                <div class="modal-header">
+                    <i class="fa-brands fa-github"></i>
+                    <div class="modal-title-text" id="modal-title">Project Name</div>
+                </div>
+                <div class="modal-desc-text" id="modal-desc">Project description...</div>
+                
+                <div id="modal-topics" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem;"></div>
+                
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; padding: 0 0.5rem; font-weight: 600;">
+                    <div id="modal-date"><i class="fa-regular fa-clock"></i> Updated: Unknown</div>
+                    <div id="modal-size"><i class="fa-solid fa-file-zipper"></i> 0 KB</div>
+                    <div id="modal-license"><i class="fa-solid fa-scale-balanced"></i> No License</div>
+                </div>
+
+                <div class="modal-meta">
+                    <div id="modal-lang"></div>
+                    <div class="repo-stats-group">
+                        <div class="repo-stat"><i class="far fa-star"></i> <span id="modal-stars">0</span></div>
+                        <div class="repo-stat"><i class="fas fa-code-branch"></i> <span id="modal-forks">0</span></div>
+                    </div>
+                </div>
+                
+                <div id="modal-homepage-container" style="margin-bottom: 1rem; display: none;">
+                    <a href="#" id="modal-homepage" target="_blank" class="modal-btn" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6 !important; border: 1px solid rgba(139, 92, 246, 0.2);"><i class="fa-solid fa-globe"></i> Live Demo / Homepage</a>
+                </div>
+                <div style="display: flex; gap: 1rem; width: 100%;">
+                    <a href="#" id="modal-link" target="_blank" class="modal-btn"><i class="fa-brands fa-github"></i> View on GitHub</a>
+                    <a href="#" id="modal-download-btn" target="_blank" class="modal-btn download-btn" style="display: none;"><i class="fa-solid fa-download" id="modal-download-icon"></i> <span id="modal-download-text">Download</span></a>
+                </div>
+                <div id="modal-readme" class="markdown-preview" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Blog Modal -->
+        <div class="modal-overlay" id="blog-modal">
+            <div class="blog-modal-content">
+                <span class="modal-close" id="blog-modal-close"><i class="fa-solid fa-xmark"></i></span>
+                
+                <div class="blog-modal-header-card">
+                    <div class="blog-modal-title" id="blog-modal-title">Blog Title</div>
+                    <div class="blog-modal-meta">
+                        <span><i class="fa-regular fa-calendar"></i> <span id="blog-modal-date">01/01/2026</span></span>
+                        <span><i class="fa-regular fa-clock"></i> <span id="blog-modal-readtime">2 min read</span></span>
+                        <span><i class="fa-regular fa-comment"></i> <span id="blog-modal-comments">0</span></span>
+                    </div>
+                </div>
+                
+                <div class="blog-modal-body" id="blog-modal-body">
+                    Loading content...
+                </div>
+                
+                <div class="blog-modal-tags">
+                    <span class="tags-label">Tags</span>
+                    <div id="blog-modal-tags-container" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Modal -->
+        <div class="modal-overlay" id="about-modal">
+            <div class="modal-content about-content">
+                <span class="modal-close" id="about-modal-close"><i class="fa-solid fa-xmark"></i></span>
+                <div class="about-profile">
+                    <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" id="about-avatar" alt="Profile" class="about-avatar"/>
+                    <h2 id="about-name" class="about-name">Loading...</h2>
+                    <p id="about-bio" class="about-bio"></p>
+                </div>
+                <div class="about-stats">
+                    <div class="about-stat"><i class="fa-solid fa-users"></i> <div><span id="about-followers">0</span> Followers</div></div>
+                    <div class="about-stat"><i class="fa-solid fa-code-merge"></i> <div><span id="about-following">0</span> Following</div></div>
+                    <div class="about-stat"><i class="fa-solid fa-map-location-dot"></i> <div id="about-location">Unknown</div></div>
+                </div>
+                <div class="modal-actions" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem;">
+                    <a href="https://github.com/A3hiK" id="about-link" target="_blank" class="modal-btn"><i class="fa-brands fa-github"></i> Follow on GitHub</a>
+                    <div style="display: flex; gap: 0.8rem; width: 100%;">
+                        <a href="https://www.facebook.com/A3hik" target="_blank" class="modal-btn fb-btn"><i class="fa-brands fa-facebook"></i> Facebook</a>
+                        <a href="https://t.me/+8801641218900" target="_blank" class="modal-btn tg-btn"><i class="fa-brands fa-telegram"></i> Telegram</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    //<![CDATA[
+    document.addEventListener('DOMContentLoaded', () => {
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            if(current === 'light') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', 'light');
+        });
+
+        // Sidebar active states and filtering
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        sidebarItems.forEach(item => {
+            let tooltipTimeout;
+            item.addEventListener('mouseenter', function() {
+                clearTimeout(tooltipTimeout);
+                this.classList.remove('hide-tooltip');
+                tooltipTimeout = setTimeout(() => {
+                    this.classList.add('hide-tooltip');
+                }, 1000);
+            });
+            item.addEventListener('mouseleave', function() {
+                clearTimeout(tooltipTimeout);
+                this.classList.remove('hide-tooltip');
+            });
+            item.addEventListener('click', function() {
+                const title = this.getAttribute('title');
+                if (title === 'About Me') return;
+                
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                const welcomeTitle = document.getElementById('welcome-title');
+                const welcomeSubtitle = document.getElementById('welcome-subtitle');
+                
+                if(title === 'Recent Projects') {
+                    document.getElementById('welcome-note').style.display = 'none';
+                    currentCategory = 'all';
+                } else if(title === 'Android Apps') {
+                    document.getElementById('welcome-note').style.display = 'block';
+                    welcomeTitle.innerHTML = '<span class="gradient-text">Android</span> Apps 📱';
+                    welcomeSubtitle.textContent = 'Check out my Android applications and mobile tools.';
+                    currentCategory = 'android';
+                } else if(title === 'Windows Software') {
+                    document.getElementById('welcome-note').style.display = 'block';
+                    welcomeTitle.innerHTML = '<span class="gradient-text">Windows</span> Software 💻';
+                    welcomeSubtitle.textContent = 'Explore my desktop applications and utilities for Windows.';
+                    currentCategory = 'windows';
+                } else if(title === 'Web Apps') {
+                    document.getElementById('welcome-note').style.display = 'block';
+                    welcomeTitle.innerHTML = '<span class="gradient-text">Web</span> Apps 🌐';
+                    welcomeSubtitle.textContent = 'Discover my interactive web applications and sites.';
+                    currentCategory = 'web';
+                }
+                
+                if (typeof searchInput !== 'undefined') {
+                    searchInput.value = '';
+                }
+                if (typeof performSearch === 'function') {
+                    performSearch();
+                }
+            });
+        });
+
+        const GITHUB_USERNAME = 'A3hiK';
+        const grid = document.getElementById('github-grid');
+        const loader = document.getElementById('github-loader');
+        const rateLimitBanner = document.getElementById('rate-limit-banner');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        
+        const modalOverlay = document.getElementById('project-modal');
+        const modalClose = document.getElementById('modal-close');
+        
+        async function openProjectModal(repo, langHtml) {
+            document.getElementById('modal-title').textContent = repo.name;
+            document.getElementById('modal-desc').textContent = repo.description || 'No description provided for this project.';
+            document.getElementById('modal-lang').innerHTML = langHtml || '';
+            document.getElementById('modal-stars').textContent = repo.stargazers_count;
+            document.getElementById('modal-forks').textContent = repo.forks_count;
+            document.getElementById('modal-link').href = repo.html_url;
+            
+            // Extra Info
+            const topicsContainer = document.getElementById('modal-topics');
+            topicsContainer.innerHTML = '';
+            if (repo.topics && repo.topics.length > 0) {
+                repo.topics.forEach(topic => {
+                    const pill = document.createElement('span');
+                    pill.className = 'blog-tag-pill';
+                    pill.style.padding = '4px 10px';
+                    pill.style.fontSize = '0.75rem';
+                    pill.textContent = topic;
+                    topicsContainer.appendChild(pill);
+                });
+            }
+            
+            const updateDate = repo.updated_at ? new Date(repo.updated_at).toLocaleDateString('en-GB') : 'Unknown';
+            document.getElementById('modal-date').innerHTML = `<i class="fa-regular fa-clock"></i> Updated: ${updateDate}`;
+            
+            const sizeKB = repo.size ? (repo.size > 1024 ? (repo.size / 1024).toFixed(1) + ' MB' : repo.size + ' KB') : '0 KB';
+            document.getElementById('modal-size').innerHTML = `<i class="fa-solid fa-file-zipper"></i> ${sizeKB}`;
+            
+            const licenseText = repo.license && repo.license.name ? repo.license.name.replace('License', '').trim() : 'No License';
+            document.getElementById('modal-license').innerHTML = `<i class="fa-solid fa-scale-balanced"></i> ${licenseText}`;
+            
+            const homepageContainer = document.getElementById('modal-homepage-container');
+            const homepageBtn = document.getElementById('modal-homepage');
+            if (repo.homepage && repo.homepage.trim() !== '') {
+                let hp = repo.homepage;
+                if (!hp.startsWith('http')) hp = 'https://' + hp;
+                homepageBtn.href = hp;
+                homepageContainer.style.display = 'block';
+            } else {
+                homepageContainer.style.display = 'none';
+            }
+            
+            const downloadBtn = document.getElementById('modal-download-btn');
+            const downloadText = document.getElementById('modal-download-text');
+            const downloadIcon = document.getElementById('modal-download-icon');
+            
+            downloadBtn.style.display = 'flex';
+            downloadText.textContent = 'Checking Releases...';
+            downloadIcon.className = 'fa-solid fa-spinner fa-spin';
+            downloadBtn.href = '#';
+            downloadBtn.style.pointerEvents = 'none';
+            downloadBtn.style.opacity = '0.7';
+            
+            modalOverlay.style.display = 'flex';
+            setTimeout(() => { modalOverlay.classList.add('show'); }, 10);
+            
+            try {
+                const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases/latest`);
+                if(res.ok) {
+                    const releaseData = await res.json();
+                    downloadText.textContent = 'Download Release';
+                    downloadIcon.className = 'fa-solid fa-download';
+                    downloadBtn.style.pointerEvents = 'auto';
+                    downloadBtn.style.opacity = '1';
+                    
+                    if(releaseData.assets && releaseData.assets.length > 0) {
+                        downloadBtn.href = releaseData.assets[0].browser_download_url;
+                    } else {
+                        downloadBtn.href = releaseData.html_url;
+                    }
+                } else {
+                    downloadBtn.style.display = 'none';
+                }
+            } catch (err) {
+                downloadBtn.style.display = 'none';
+            }
+            
+            const readmeContainer = document.getElementById('modal-readme');
+            readmeContainer.style.display = 'block';
+            readmeContainer.innerHTML = '<div style="text-align:center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-blue);"></i></div>';
+            
+            try {
+                const readmeRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${repo.default_branch}/README.md`);
+                if(readmeRes.ok) {
+                    const readmeText = await readmeRes.text();
+                    if(typeof marked !== 'undefined') {
+                        readmeContainer.innerHTML = marked.parse(readmeText);
+                        if(typeof Prism !== 'undefined') { Prism.highlightAllUnder(readmeContainer); }
+                        applyLazyLoading(readmeContainer);
+                    } else {
+                        readmeContainer.innerHTML = '<p style="color:red;">Error: Markdown parser not loaded.</p>';
+                    }
+                } else {
+                    readmeContainer.style.display = 'none';
+                }
+            } catch(e) {
+                readmeContainer.style.display = 'none';
+            }
+        }
+        
+        modalClose.addEventListener('click', () => {
+            modalOverlay.classList.remove('show');
+            setTimeout(() => { modalOverlay.style.display = 'none'; }, 300);
+        });
+        
+        window.addEventListener('click', (e) => {
+            if(e.target === modalOverlay) {
+                modalOverlay.classList.remove('show');
+                setTimeout(() => { modalOverlay.style.display = 'none'; }, 300);
+            }
+        });
+
+        let allLoadedRepos = [];
+        let currentCategory = 'all';
+        const langColors = {
+            JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5', 
+            Java: '#b07219', HTML: '#e34c26', CSS: '#9e7af0', Dart: '#00B4AB',
+            Kotlin: '#A97BFF', Swift: '#F05138'
+        };
+
+        function performSearch() {
+            const term = searchInput.value.toLowerCase();
+            clearSearchBtn.style.display = term.length > 0 ? 'block' : 'none';
+            
+            const filteredRepos = allLoadedRepos.filter(repo => {
+                const matchesTerm = repo.name.toLowerCase().includes(term) || 
+                                    (repo.description && repo.description.toLowerCase().includes(term)) ||
+                                    (repo.language && repo.language.toLowerCase().includes(term));
+                
+                let matchesCategory = true;
+                const topics = repo.topics ? repo.topics.join(' ') : '';
+                const str = (repo.name + ' ' + (repo.description||'') + ' ' + (repo.language||'') + ' ' + topics).toLowerCase();
+
+                if(currentCategory === 'android') matchesCategory = str.includes('android') || str.includes('apk');
+                else if(currentCategory === 'windows') matchesCategory = str.includes('windows') || str.includes('desktop') || str.includes('c#') || str.includes('c++') || str.includes('exe');
+                else if(currentCategory === 'web') matchesCategory = str.includes('web app') || str.includes('web');
+                
+                return matchesTerm && matchesCategory;
+            });
+            renderRepos(filteredRepos);
+            
+            const blogCards = document.querySelectorAll('.blog-card');
+            blogCards.forEach(card => {
+                const title = (card.querySelector('.blog-title') ? card.querySelector('.blog-title').textContent : '').toLowerCase();
+                const snippet = (card.querySelector('.blog-snippet') ? card.querySelector('.blog-snippet').textContent : '').toLowerCase();
+                let labelsText = '';
+                card.querySelectorAll('.blog-footer .lang-badge').forEach(lbl => labelsText += lbl.textContent.toLowerCase() + ' ');
+                
+                const matchesTerm = title.includes(term) || snippet.includes(term) || labelsText.includes(term);
+                
+                let matchesCategory = true;
+                if(currentCategory === 'android') matchesCategory = labelsText.includes('android') || labelsText.includes('apk');
+                else if(currentCategory === 'windows') matchesCategory = labelsText.includes('windows') || labelsText.includes('exe');
+                else if(currentCategory === 'web') matchesCategory = labelsText.includes('web') || labelsText.includes('html') || labelsText.includes('php');
+                
+                if (matchesTerm && matchesCategory) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', performSearch);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = ''; performSearch(); searchInput.focus();
+        });
+
+        function renderRepos(repos) {
+            grid.innerHTML = '';
+            if(repos.length === 0) {
+                grid.innerHTML = `<p style="color:var(--text-primary); text-align:center; grid-column: 1/-1; padding: 2rem;">No projects found.</p>`;
+                return;
+            }
+            repos.forEach(repo => {
+                const card = document.createElement('div');
+                card.className = 'repo-card';
+                card.style.textAlign = 'center';
+                
+                const langColor = langColors[repo.language] || '#b0436a';
+                const langHtml = repo.language ? 
+                    `<div class="lang-badge" style="color: ${langColor};"><span class="lang-dot" style="background:${langColor}; box-shadow: 0 0 6px ${langColor};"></span> ${repo.language}</div>` : '';
+
+                card.innerHTML = `
+                    <div class="blog-thumbnail-wrapper">
+                        <div class="blog-thumbnail-icon" id="repo-logo-${repo.name}" style="display: flex; align-items:center; justify-content:center; font-size: 1.8rem; color: rgba(255,255,255,0.2);">
+                            <i class="fas fa-code"></i>
+                        </div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-title" style="min-height: auto; margin-bottom: 0.4rem;">
+                            <a href="javascript:void(0)" class="project-link" style="cursor: pointer;">${repo.name}</a>
+                        </div>
+                        <div class="blog-meta-group" style="margin-bottom: 0.8rem;">
+                            ${langHtml}
+                        </div>
+                        <p class="repo-desc" style="font-size: 0.85rem; margin-bottom: 1rem; -webkit-line-clamp: 2;">${repo.description || 'No description provided.'}</p>
+                        <div class="blog-fake-download">
+                            <div class="repo-stats-group" style="justify-content: center; gap: 1rem; color: #00e676; font-size: 0.85rem; font-weight: 700; background: rgba(0, 255, 100, 0.1); padding: 4px 14px; border-radius: 20px;">
+                                <div class="repo-stat" title="Stars"><i class="far fa-star"></i> ${repo.stargazers_count}</div>
+                                <div class="repo-stat" title="Forks"><i class="fas fa-code-branch"></i> ${repo.forks_count}</div>
+                            </div>
+                        </div>
+                        <div class="blog-download-btn project-link" style="cursor: pointer;">
+                            <i class="fas fa-external-link-alt"></i> View Project
+                        </div>
+                    </div>
+                `;
+                
+                const projectLinks = card.querySelectorAll('.project-link');
+                projectLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        openProjectModal(repo, langHtml);
+                    });
+                });
+                
+                grid.appendChild(card);
+                
+                // Fetch logo async
+                setTimeout(() => {
+                    const iconElem = card.querySelector(`#repo-logo-${repo.name}`);
+                    fetchRepoLogo(repo.name, repo.default_branch, iconElem);
+                }, 50);
+            });
+        }
+
+        async function fetchRepoLogo(repoName, defaultBranch, imgElement) {
+            try {
+                const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repoName}/${defaultBranch}/README.md`);
+                if (res.ok) {
+                    const text = await res.text();
+                    let logoUrl = null;
+                    const htmlRegex = /<img[^>]+src=["'](.*?)["']/gi;
+                    let match;
+                    while ((match = htmlRegex.exec(text)) !== null) {
+                        if (!match[1].includes('shields.io') && !match[1].includes('badge')) {
+                            logoUrl = match[1]; break;
+                        }
+                    }
+                    if (!logoUrl) {
+                        const mdRegex = /!\[.*?\]\((.*?)\)/g;
+                        while ((match = mdRegex.exec(text)) !== null) {
+                            if (!match[1].includes('shields.io') && !match[1].includes('badge')) {
+                                logoUrl = match[1]; break;
+                            }
+                        }
+                    }
+                    if(logoUrl) {
+                        if(logoUrl.startsWith('./')) logoUrl = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repoName}/${defaultBranch}/${logoUrl.substring(2)}`;
+                        imgElement.style.backgroundImage = `url('${logoUrl}')`;
+                        imgElement.innerHTML = '';
+                    }
+                }
+            } catch(e) {}
+        }
+
+        async function fetchRepos() {
+            try {
+                const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=12`);
+                if(!res.ok) throw new Error(`API returned status: ${res.status}`);
+                
+                const repos = await res.json();
+                loader.style.display = 'none';
+                allLoadedRepos = repos;
+                renderRepos(repos);
+                
+            } catch (err) {
+                loader.style.display = 'none';
+                rateLimitBanner.style.display = 'none';
+                grid.style.display = 'none'; // Completely hide the project grid
+                allLoadedRepos = [];
+            }
+        }
+        
+        const aboutModal = document.getElementById('about-modal');
+        const aboutClose = document.getElementById('about-modal-close');
+        const aboutBtn = document.querySelector('.sidebar-item[title="About Me"]');
+        let aboutLoaded = false;
+        
+        aboutBtn.addEventListener('click', async () => {
+            aboutModal.style.display = 'flex';
+            setTimeout(() => { aboutModal.classList.add('show'); }, 10);
+            
+            if(!aboutLoaded) {
+                try {
+                    const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
+                    if(res.ok) {
+                        const data = await res.json();
+                        document.getElementById('about-avatar').src = data.avatar_url;
+                        document.getElementById('about-name').textContent = data.name || data.login;
+                        document.getElementById('about-bio').textContent = data.bio || 'App Developer & Tech Enthusiast';
+                        document.getElementById('about-followers').textContent = data.followers;
+                        document.getElementById('about-following').textContent = data.following;
+                        document.getElementById('about-location').textContent = data.location || 'Unknown';
+                        document.getElementById('about-link').href = data.html_url;
+                        aboutLoaded = true;
+                    }
+                } catch(err) {
+                    console.log('Error fetching user profile');
+                }
+            }
+        });
+        
+        aboutClose.addEventListener('click', () => {
+            aboutModal.classList.remove('show');
+            setTimeout(() => { aboutModal.style.display = 'none'; }, 300);
+        });
+        
+        window.addEventListener('click', (e) => {
+            if(e.target === aboutModal) {
+                aboutModal.classList.remove('show');
+                setTimeout(() => { aboutModal.style.display = 'none'; }, 300);
+            }
+        });
+
+        // Blog Modal Logic
+        const blogModal = document.getElementById('blog-modal');
+        const blogModalClose = document.getElementById('blog-modal-close');
+        const blogModalTitle = document.getElementById('blog-modal-title');
+        const blogModalBody = document.getElementById('blog-modal-body');
+        
+        document.querySelectorAll('.blog-popup-trigger').forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                const card = trigger.closest('.blog-card');
+                const title = card.querySelector('.blog-title').textContent;
+                const bodyHtml = card.querySelector('.blog-hidden-body').innerHTML;
+                let url = '#';
+                
+                const urlElem = card.querySelector('.blog-hidden-url');
+                if (urlElem) url = urlElem.textContent.trim() || '#';
+                
+                const dateElem = card.querySelector('.blog-hidden-date');
+                const commentsElem = card.querySelector('.blog-hidden-comments');
+                const dateText = dateElem ? dateElem.textContent.trim() : 'Unknown Date';
+                const commentsCount = commentsElem ? commentsElem.textContent.trim() : '0';
+                
+                const wordCount = bodyHtml.replace(/<[^>]*>?/gm, '').split(/\s+/).length;
+                const readTime = Math.max(1, Math.ceil(wordCount / 200));
+                
+                blogModalTitle.textContent = title;
+                document.getElementById('blog-modal-date').textContent = dateText;
+                document.getElementById('blog-modal-readtime').textContent = readTime + ' min read';
+                document.getElementById('blog-modal-comments').textContent = commentsCount;
+                
+                blogModalBody.innerHTML = bodyHtml;
+                if(typeof Prism !== 'undefined') { Prism.highlightAllUnder(blogModalBody); }
+                applyLazyLoading(blogModalBody);
+                
+                blogModalBody.querySelectorAll('a').forEach(a => {
+                    if(a.querySelector('img')) {
+                        a.removeAttribute('href');
+                        a.style.pointerEvents = 'none';
+                        a.style.cursor = 'default';
+                    }
+                });
+                const tagsContainer = document.getElementById('blog-modal-tags-container');
+                tagsContainer.innerHTML = '';
+                const labels = card.querySelectorAll('.blog-footer .lang-badge');
+                labels.forEach(lbl => {
+                    const pill = document.createElement('span');
+                    pill.className = 'blog-tag-pill';
+                    pill.textContent = lbl.textContent.trim();
+                    tagsContainer.appendChild(pill);
+                });
+                
+
+                setTimeout(() => {
+                    const tabs = blogModalBody.querySelectorAll('.post-tab');
+                    const contents = blogModalBody.querySelectorAll('.post-tab-content');
+                    tabs.forEach(tab => {
+                        tab.addEventListener('click', () => {
+                            tabs.forEach(t => t.classList.remove('active'));
+                            contents.forEach(c => c.classList.remove('active'));
+                            tab.classList.add('active');
+                            const target = blogModalBody.querySelector('#' + tab.getAttribute('data-target'));
+                            if(target) target.classList.add('active');
+                        });
+                    });
+                }, 50);
+                
+                blogModal.style.display = 'flex';
+                setTimeout(() => { blogModal.classList.add('show'); }, 10);
+            });
+        });
+        
+        blogModalClose.addEventListener('click', () => {
+            blogModal.classList.remove('show');
+            setTimeout(() => { blogModal.style.display = 'none'; }, 300);
+        });
+        
+        window.addEventListener('click', (e) => {
+            if(e.target === blogModal) {
+                blogModal.classList.remove('show');
+                setTimeout(() => { blogModal.style.display = 'none'; }, 300);
+            }
+        });
+        
+        // Popular Posts integration with SPA modal
+        document.querySelectorAll('.popular-post-trigger').forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetTitle = trigger.getAttribute('data-title') ? trigger.getAttribute('data-title').trim().toLowerCase() : '';
+                const targetUrl = trigger.getAttribute('data-url');
+                
+                let found = false;
+                const allCards = document.querySelectorAll('.blog-card');
+                for (let i = 0; i < allCards.length; i++) {
+                    const card = allCards[i];
+                    const titleElem = card.querySelector('.blog-title');
+                    if (titleElem && titleElem.textContent.trim().toLowerCase() === targetTitle) {
+                        card.click();
+                        found = true;
+                        break;
+                    }
+                }
+                
+                if (!found && targetUrl) {
+                    window.location.href = targetUrl;
+                }
+            });
+        });
+        
+        fetchRepos();
+        applyLazyLoading(document.body);
+    });
+    
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            if(splash) {
+                splash.style.opacity = '0';
+                setTimeout(() => splash.style.display = 'none', 500);
+            }
+        }, 800);
+    });
+    
+    function applyLazyLoading(container) {
+        if(!container) return;
+        container.querySelectorAll('img').forEach(img => {
+            if(!img.hasAttribute('loading')) {
+                img.setAttribute('loading', 'lazy');
+            }
+        });
+    }
+    //]]>
+    </script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js'></script>
+</body>
+</html>
