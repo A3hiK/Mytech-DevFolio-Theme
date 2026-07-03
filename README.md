@@ -2,7 +2,8 @@
 <div align="center">
 
 <picture>
-  <img width="200" height="200" alt="Logo" src="https://github.com/user-attachments/assets/2a3f75eb-5149-4d06-a5b4-77af9ce0f559" />
+  <img width="250" height="250" alt="Logo" src="https://github.com/user-attachments/assets/49a7ce2e-fed4-4a6c-8769-4d23acec7d8b" />
+
 
 </picture>
 
